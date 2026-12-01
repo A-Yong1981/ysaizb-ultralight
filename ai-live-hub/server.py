@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
+from core.asset_unifier import AssetUnifier
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -52,6 +53,7 @@ from app_version import APP_NAME, APP_VERSION
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
+asset_unifier = AssetUnifier(ROOT_DIR)
 # 全新克隆 / 首次运行：缺 config.json、platform_profiles.json 时自动从 *.example.json 复制
 config_guide.ensure_runtime_configs(BASE_DIR)
 CONFIG_PATH = BASE_DIR / "config.json"
@@ -2672,7 +2674,11 @@ MAX_IMPORT_BYTES = 3 * 1024 * 1024
 
 
 @app.post("/api/kb/upload")
-async def api_kb_upload(files: List[UploadFile] = File(...), bind_platform: str = Form("")):
+async def api_kb_upload(
+    files: List[UploadFile] = File(...),
+    bind_platform: str = Form(""),
+    confirm_overwrite: bool = Form(True),
+):
     """导入 Markdown 讲稿（.md / .markdown / .txt，可多选）。
     任意普通 Markdown 都行：标题层级、列表、表格、引用、链接、图片、代码块会被纯规则整理成标准讲稿，
     原文措辞不改、不调大模型。同名讲稿直接覆盖更新；含直接对小朋友喊话的句子则拒绝导入。"""
@@ -2703,8 +2709,30 @@ async def api_kb_upload(files: List[UploadFile] = File(...), bind_platform: str 
             report.append(f"✗ {fn}：没找到可以播讲的正文")
             continue
         name = _safe_doc_name(fn)
-        existed = (kb_engine.kb_dir / name).exists()
-        (kb_engine.kb_dir / name).write_text(imp["markdown"], encoding="utf-8")
+        try:
+            target = asset_unifier.kb_target_path(name)
+            target.relative_to(kb_engine.kb_dir.resolve())
+        except ValueError:
+            report.append(f"✗ {fn}：目标路径超出知识库目录")
+            continue
+        existed = target.exists()
+        if existed and not confirm_overwrite:
+            report.append(f"✗ {name}：同名讲稿已存在，请确认覆盖后重试")
+            continue
+        try:
+            asset_unifier.route_uploaded_file(
+                name,
+                imp["markdown"].encode("utf-8"),
+                category="kb",
+                confirm_overwrite=confirm_overwrite,
+                max_upload_bytes=MAX_IMPORT_BYTES,
+            )
+        except FileExistsError:
+            report.append(f"✗ {name}：同名讲稿已存在，请确认覆盖后重试")
+            continue
+        except ValueError as exc:
+            report.append(f"✗ {name}：{exc}")
+            continue
         kb_engine.update_config(kb_cfg_effective())
         res = await kb_engine.build_index(http_client, doc_name=name, force=True, activate=False)
         if name == current:
@@ -2954,6 +2982,17 @@ async def api_force_unlock():
     await state.add_log("warn", "已通过健康诊断执行强制解锁（重置换装锁与说话状态）")
     await state.broadcast("status", state.snapshot())
     return {"code": 0}
+
+
+if os.environ.get("UL_ENABLE_STUDIO_V2", "").strip() == "1":
+    try:
+        from routers.v2_director import register_v2_routes
+        register_v2_routes(app)
+    except Exception as exc:
+        raise RuntimeError(
+            "UL_ENABLE_STUDIO_V2=1, but the optional V2 Studio could not be mounted"
+        ) from exc
+    print("[V2] Optional Studio mounted at /studio")
 
 
 if __name__ == "__main__":

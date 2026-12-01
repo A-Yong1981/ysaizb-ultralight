@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>泳昇 Ultralight · AI 智能直播导播台 V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #0b0f19; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .glass { background: rgba(17, 24, 39, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 顶部导航 & 一键体检状态栏 -->
+  <header class="glass sticky top-0 z-30 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-slate-950 shadow-lg">UL</div>
+      <div>
+        <h1 class="text-base font-semibold tracking-wide text-white">泳昇 Ultralight 智能导播台 <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 ml-1">V2 Studio</span></h1>
+        <p class="text-xs text-slate-400">可选导播台 · 复用现有 Hub · 观众记忆 · 动作快捷板</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 text-xs">
+      <span id="pill-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
+        <span class="pulse-dot bg-emerald-400"></span> Hub :28910
+      </span>
+      <span id="pill-engine" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5">
+        <span class="pulse-dot bg-slate-500"></span> 引擎 :8020
+      </span>
+      <span id="pill-obs" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5">
+        <span class="pulse-dot bg-slate-500"></span> OBS 未连接
+      </span>
+      <button onclick="refreshHealth()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">刷新体检</button>
+    </div>
+  </header>
+
+  <!-- 三步向导式快捷开播条 -->
+  <section class="px-5 pt-4">
+    <div class="glass rounded-2xl p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+      <div class="lg:col-span-3 flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-indigo-500/25 text-indigo-300 text-xs font-bold flex items-center justify-center">1</span>
+        <a href="/" class="text-sm text-cyan-300 hover:underline">人设与开播控制使用现有控制台</a>
+      </div>
+
+      <div class="lg:col-span-5 flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-indigo-500/25 text-indigo-300 text-xs font-bold flex items-center justify-center">2</span>
+        <select id="select-preset" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-400">
+          <option value="douyin_portrait">抖音竖屏 (720×1280)</option>
+          <option value="douyin_landscape">抖音横屏 (1296×1080)</option>
+          <option value="bilibili_landscape">B站横屏 (1920×1080)</option>
+          <option value="bilibili_portrait">B站竖屏 (720×1280)</option>
+          <option value="channels_portrait">视频号竖屏 (720×1280)</option>
+          <option value="channels_landscape">视频号横屏 (1280×720)</option>
+          <option value="tiktok_portrait">TikTok竖屏 (720×1280)</option>
+          <option value="tiktok_landscape">TikTok横屏 (1280×720)</option>
+          <option value="youtube_landscape">YouTube横屏 (1280×720)</option>
+          <option value="youtube_portrait">YouTube竖屏 (720×1280)</option>
+        </select>
+        <button onclick="syncOBS()" class="px-3.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-sm font-medium whitespace-nowrap transition">同步 OBS 场景</button>
+      </div>
+
+      <div class="lg:col-span-4 flex items-center justify-end gap-2">
+        <span class="w-6 h-6 rounded-full bg-indigo-500/25 text-indigo-300 text-xs font-bold flex items-center justify-center">3</span>
+        <button id="btn-mock" onclick="toggleMock()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-sm transition">彩排模拟弹幕</button>
+        <a href="/" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 text-slate-950 font-semibold text-sm shadow-md transition">打开现有控制台</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主导播三栏区 -->
+  <main class="flex-1 p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- 左栏：实时舞台预览 + 资产体检 -->
+    <div class="lg:col-span-4 flex flex-col gap-4">
+      <div class="glass rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-200">实时舞台监视器 (/stage)</h2>
+          <a href="/stage" target="_blank" class="text-xs text-cyan-400 hover:underline">独立窗口打开 ↗</a>
+        </div>
+        <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[9/14] max-h-[420px] flex items-center justify-center">
+          <iframe src="/stage" class="w-full h-full border-0" title="Live Stage Preview"></iframe>
+          <div id="action-toast" class="hidden absolute bottom-3 left-3 right-3 px-3 py-2 rounded-lg bg-indigo-600/90 text-white text-xs text-center font-medium shadow-lg"></div>
+        </div>
+      </div>
+
+      <!-- 拖拽上传资产中心 -->
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold text-slate-200">拖拽式资产中心</h2>
+          <span id="dup-badge" class="text-xs text-slate-400">扫描中...</span>
+        </div>
+        <label id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-indigo-400 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition">
+          <input type="file" id="file-input" class="hidden" accept=".md,.markdown,.txt" onchange="uploadSelectedFile(this.files[0])" />
+          <p class="text-xs text-slate-300 font-medium">点击上传知识库文档 (.md/.markdown/.txt)</p>
+          <p class="text-[11px] text-slate-500 mt-1">背景与动作素材请使用现有 Hub 上传入口；最大 3 MB</p>
+        </label>
+        <p id="upload-msg" class="text-xs text-emerald-400 mt-2 hidden"></p>
+      </div>
+    </div>
+
+    <!-- 中栏：实时弹幕、VIP记忆流与人工插播 -->
+    <div class="lg:col-span-5 glass rounded-2xl p-4 flex flex-col h-[640px]">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="text-sm font-semibold text-slate-200">互动流（复用现有 Hub 队列）</h2>
+        <button onclick="openReport()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300">复盘报告</button>
+      </div>
+
+      <div id="chat-feed" class="flex-1 overflow-y-auto py-3 space-y-3 text-sm">
+        <div class="text-xs text-slate-500 text-center py-8">等待弹幕接入… 可点击上方「彩排模拟弹幕」或在下方直接发送测试。</div>
+      </div>
+
+      <!-- 场控手动测试 / 插播栏 -->
+      <div class="pt-3 border-t border-slate-800 flex gap-2">
+        <input id="test-nick" type="text" value="荆州老张" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" placeholder="昵称" />
+        <input id="test-msg" type="text" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-indigo-400" placeholder="输入模拟弹幕或场控口播内容，按回车发送..." onkeydown="if(event.key==='Enter') sendTestDanmaku()" />
+        <button onclick="sendTestDanmaku()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">发送</button>
+      </div>
+    </div>
+
+    <!-- 右栏：一键动作触发板 + 老粉VIP榜 -->
+    <div class="lg:col-span-3 flex flex-col gap-4">
+      <div class="glass rounded-2xl p-4">
+        <h2 class="text-sm font-semibold text-slate-200 mb-3">一键动作触发板 (Action Pad)</h2>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <button onclick="triggerAction('act_heart')" class="p-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 font-medium transition">❤️ 比心感谢</button>
+          <button onclick="triggerAction('act_thumbsup')" class="p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 font-medium transition">👍 竖大拇指</button>
+          <button onclick="triggerAction('act_wave')" class="p-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-200 font-medium transition">👋 挥手欢迎</button>
+          <button onclick="triggerAction('act_sunglasses')" class="p-3 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 font-medium transition">🕶️ 戴墨镜耍帅</button>
+          <button onclick="triggerAction('act_milktea')" class="col-span-2 p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 font-medium transition">🧋 喝奶茶暖场</button>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-4 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-slate-200">老粉记忆榜 (VIP)</h2>
+          <div class="flex gap-2">
+            <button onclick="loadViewers()" class="text-xs text-slate-400 hover:text-white">刷新</button>
+            <button onclick="clearMemory()" class="text-xs text-rose-300 hover:text-rose-200">清空记忆</button>
+          </div>
+        </div>
+        <div id="vip-list" class="space-y-2 text-xs overflow-y-auto max-h-[340px]">
+          <p class="text-slate-500">暂无互动记录</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 复盘报告弹窗 -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-lg w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-white">本场直播智能复盘报告</h3>
+        <button onclick="document.getElementById('report-modal').classList.add('hidden')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <pre id="report-json" class="bg-slate-950 p-3 rounded-xl text-xs text-cyan-300 overflow-auto max-h-80"></pre>
+    </div>
+  </div>
+
+<script>
+let mockRunning = false;
+function showToast(msg) {
+  const el = document.getElementById('action-toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+async function refreshHealth() {
+  try {
+    const res = await fetch('/api/v2/health/dashboard');
+    const data = await res.json();
+    const modules = data.modules || [];
+    const engineOnline = modules.some(m => m.id === 'livetalking' && m.level === 'ok');
+    const obsOnline = modules.some(m => m.id === 'obs' && m.level === 'ok');
+    const eng = document.getElementById('pill-engine');
+    eng.className = engineOnline
+      ? 'px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5'
+      : 'px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 flex items-center gap-1.5';
+    eng.innerHTML = `<span class="pulse-dot ${engineOnline ? 'bg-emerald-400' : 'bg-rose-400'}"></span> 引擎 :8020`;
+
+    const obs = document.getElementById('pill-obs');
+    obs.className = obsOnline
+      ? 'px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5'
+      : 'px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5';
+    obs.innerHTML = `<span class="pulse-dot ${obsOnline ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${obsOnline ? 'OBS 已连接' : 'OBS 未连接'}`;
+  } catch (e) { console.error(e); }
+}
+
+async function loadAssets() {
+  try {
+    const res = await fetch('/api/v2/assets/manifest');
+    const data = await res.json();
+    const dup = data.duplicates.duplicate_count;
+    document.getElementById('dup-badge').textContent = dup > 0
+      ? `发现 ${dup} 个冗余文件 (${data.duplicates.reclaimable_kb} KB)`
+      : `资产整洁 (${data.manifest.kb_docs.length} 文档 / ${data.manifest.bg_videos.length} 背景)`;
+  } catch (e) {}
+}
+
+async function syncOBS() {
+  const preset_key = document.getElementById('select-preset').value;
+  const res = await fetch('/api/v2/obs/apply_preset', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ preset_key })
+  });
+  const data = await res.json();
+  if (res.ok && data.ok) showToast(`OBS 已同步: ${data.preset.label}`);
+  else showToast(data.obs_msg || data.detail || 'OBS 同步失败，请确认 OBS 已开启 WebSocket (4455)');
+}
+
+async function toggleMock() {
+  mockRunning = !mockRunning;
+  await fetch(`/api/v2/mock/toggle?enable=${mockRunning}`, { method: 'POST' });
+  document.getElementById('btn-mock').textContent = mockRunning ? '停止模拟弹幕' : '彩排模拟弹幕';
+  showToast(mockRunning ? '已开启彩排模拟弹幕' : '已关闭彩排模拟弹幕');
+}
+
+async function triggerAction(action) {
+  const res = await fetch('/api/v2/director/action', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ action })
+  });
+  const data = await res.json();
+  showToast(res.ok ? `已触发动作: ${data.action_id}` : (data.detail || '动作触发失败'));
+}
+
+async function sendTestDanmaku() {
+  const input = document.getElementById('test-msg');
+  const content = input.value.trim();
+  if (!content) return;
+  const nickname = document.getElementById('test-nick').value.trim() || '热心观众';
+  input.value = '';
+  await fetch('/api/v2/director/chat', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ platform: 'douyin', user_id: 'test_' + nickname, nickname, event_type: 'danmaku', content })
+  });
+}
+
+async function uploadSelectedFile(file) {
+  if (!file) return;
+  const msg = document.getElementById('upload-msg');
+  const send = async (overwrite) => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('category', 'kb');
+    form.append('confirm_overwrite', overwrite ? 'true' : 'false');
+    return fetch('/api/v2/assets/upload', { method: 'POST', body: form });
+  };
+  let res = await send(false);
+  if (res.status === 409 && window.confirm('同名知识库文档已存在，确认覆盖吗？')) {
+    res = await send(true);
+  }
+  const data = await res.json();
+  msg.classList.remove('hidden');
+  msg.textContent = res.ok ? `已入库: ${data.saved_path}` : (data.detail || '上传失败');
+  loadAssets();
+}
+
+async function loadViewers() {
+  const res = await fetch('/api/v2/memory/viewers?limit=15');
+  const data = await res.json();
+  const box = document.getElementById('vip-list');
+  box.replaceChildren();
+  if (!data.viewers.length) {
+    box.textContent = '暂无互动记录';
+    return;
+  }
+  for (const viewer of data.viewers) {
+    const row = document.createElement('div');
+    row.className = 'p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between';
+    const info = document.createElement('div');
+    const name = document.createElement('div');
+    name.className = 'font-medium text-slate-200';
+    name.textContent = `${viewer.nickname} · VIP${viewer.vip_level}`;
+    const counts = document.createElement('div');
+    counts.className = 'text-[11px] text-slate-500 mt-0.5';
+    counts.textContent = `发言 ${viewer.message_count} · 到访 ${viewer.visit_count} 次`;
+    const gifts = document.createElement('div');
+    gifts.className = 'text-amber-300 font-semibold';
+    gifts.textContent = `¥${Number(viewer.total_gift_value).toFixed(1)}`;
+    const remove = document.createElement('button');
+    remove.className = 'ml-2 text-[10px] text-rose-300 hover:text-rose-200';
+    remove.textContent = '删除';
+    remove.onclick = () => deleteViewer(viewer.platform, viewer.user_id);
+    const right = document.createElement('div');
+    right.className = 'flex items-center';
+    right.append(gifts, remove);
+    info.append(name, counts);
+    row.append(info, right);
+    box.append(row);
+  }
+}
+
+async function deleteViewer(platform, userId) {
+  if (!window.confirm('删除该观众的画像及互动记录？')) return;
+  const query = new URLSearchParams({ platform, user_id: userId });
+  const res = await fetch(`/api/v2/memory/viewers?${query}`, { method: 'DELETE' });
+  if (!res.ok) {
+    const data = await res.json();
+    showToast(data.detail || '删除失败');
+    return;
+  }
+  await loadViewers();
+}
+
+async function clearMemory() {
+  if (!window.confirm('清空所有观众画像和互动记录？此操作不可撤销。')) return;
+  const res = await fetch('/api/v2/memory', { method: 'DELETE' });
+  if (res.ok) await loadViewers();
+  else showToast('清空记忆失败');
+}
+
+async function openReport() {
+  const res = await fetch('/api/v2/analytics/report');
+  const data = await res.json();
+  document.getElementById('report-json').textContent = JSON.stringify(data, null, 2);
+  document.getElementById('report-modal').classList.remove('hidden');
+}
+
+function appendInteraction(pkt) {
+  const feed = document.getElementById('chat-feed');
+  if (feed.children.length === 1 && feed.firstElementChild.textContent.includes('等待弹幕')) {
+    feed.innerHTML = '';
+  }
+  const ev = pkt.event;
+  const card = document.createElement('div');
+  card.className = 'p-3 rounded-xl bg-slate-900/85 border border-slate-800 space-y-1.5';
+  const heading = document.createElement('div');
+  heading.className = 'flex items-center justify-between text-xs';
+  const name = document.createElement('span');
+  name.className = 'font-semibold text-cyan-300';
+  name.textContent = `${ev.nickname} · VIP${pkt.viewer.vip_level}`;
+  const type = document.createElement('span');
+  type.className = 'text-[11px] text-slate-500';
+  type.textContent = `${ev.platform} · ${ev.event_type}`;
+  heading.append(name, type);
+  const content = document.createElement('p');
+  content.className = 'text-slate-200 text-xs';
+  content.textContent = ev.content || (ev.event_type === 'enter' ? '进入直播间' : '送出礼物');
+  const status = document.createElement('div');
+  status.className = 'p-2 rounded-lg bg-indigo-950/50 border border-indigo-500/20 text-xs text-indigo-100';
+  status.textContent = pkt.status_text || '事件已记录';
+  card.append(heading, content, status);
+  feed.prepend(card);
+  loadViewers();
+}
+
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/api/v2/ws/studio`);
+  ws.onmessage = (e) => {
+    const pkt = JSON.parse(e.data);
+    if (pkt.type === 'interaction') appendInteraction(pkt);
+  };
+  ws.onclose = () => setTimeout(connectWS, 2500);
+}
+
+refreshHealth();
+loadAssets();
+loadViewers();
+connectWS();
+</script>
+</body>
+</html>
