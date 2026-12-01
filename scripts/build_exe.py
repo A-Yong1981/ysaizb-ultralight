@@ -2,8 +2,9 @@
 """
 将 launcher/app.py 打包为独立单文件桌面应用：
   d:\\Antigravity\\ysaizb-ultralight\\泳昇Ultralight直播平台.exe
-排除 torch / torchvision / onnxruntime / transformers 等重型 AI 库，使 EXE 保持轻量秒开，
-实际模型推理与训练仍通过独立 ultralight conda 环境拉起子进程执行。
+排除 torch / torchvision / onnxruntime / transformers 等重型 AI 库，使 EXE 保持轻量秒开。
+桌面壳通过相邻项目目录中的 scripts/run_hub.bat 启动 Hub，因此 Hub/V2 源码不嵌入 EXE；
+构建前会校验这些外部运行文件存在，防止缺文件时仍生成不可用的启动器。
 """
 import os
 import shutil
@@ -18,6 +19,17 @@ ICON = ROOT / "launcher" / "app_icon.ico"
 WORK_DIR = ROOT / "build" / "pyinstaller_work"
 SPEC_DIR = ROOT / "build" / "pyinstaller_spec"
 DIST_DIR = ROOT
+HUB_RUNTIME_FILES = [
+    ROOT / "ai-live-hub" / "core" / "__init__.py",
+    ROOT / "ai-live-hub" / "core" / "asset_unifier.py",
+    ROOT / "ai-live-hub" / "core" / "obs_auto_sync.py",
+    ROOT / "ai-live-hub" / "core" / "platform_plugins.py",
+    ROOT / "ai-live-hub" / "core" / "viewer_memory.py",
+    ROOT / "ai-live-hub" / "routers" / "__init__.py",
+    ROOT / "ai-live-hub" / "routers" / "v2_director.py",
+    ROOT / "ai-live-hub" / "static" / "studio_v2.html",
+    ROOT / "scripts" / "run_hub.bat",
+]
 
 EXCLUDES = [
     "torch",
@@ -49,6 +61,13 @@ def main() -> int:
     if not ENTRY.is_file():
         print(f"[ERR] Missing entry: {ENTRY}")
         return 1
+    missing_runtime = [path for path in HUB_RUNTIME_FILES if not path.is_file()]
+    if missing_runtime:
+        print("[ERR] Missing Hub runtime files required alongside the launcher:")
+        for path in missing_runtime:
+            print(f"  - {path}")
+        return 1
+    print("[INFO] Verified external Hub/V2 runtime files; they run from the project directory, not inside the launcher EXE.")
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     SPEC_DIR.mkdir(parents=True, exist_ok=True)
 
