@@ -5,25 +5,76 @@
   <title>泳昇 Ultralight 数字人直播平台 · 网页控制台</title>
   <style>
     :root {
-      --bg: #f2f2f7; --card: #ffffff; --soft: #f9f9fb; --border: #e5e5ea;
-      --text: #1c1c1e; --muted: #8e8e93;
-      --accent: #007aff; --accent-soft: #e5f1ff;
-      --warn: #ff9500; --warn-soft: #fff4e5;
-      --red: #ff3b30; --red-soft: #ffe5e5;
+      color-scheme: light;
+      --color-primary: #265BD7;
+      --color-primary-hover: #1f4db8;
+      --color-primary-soft: #e1eaff;
+      --color-background: #F8F8F8;
+      --color-surface: #ffffff;
+      --color-surface-subtle: #f4f6fa;
+      --color-border: #e5e6eb;
+      --color-text: #111827;
+      --color-text-muted: #667085;
+      --color-success: #16845b;
+      --color-success-soft: #e8f6ef;
+      --color-warning: #b86e08;
+      --color-warning-soft: #fff4df;
+      --color-danger: #c93636;
+      --color-danger-hover: #aa2929;
+      --color-danger-soft: #fff0ef;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --font-size-body: 14px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-popover: 0 16px 40px rgba(16, 24, 40, 0.16);
+      --bg: var(--color-background); --card: var(--color-surface); --soft: var(--color-surface-subtle); --border: var(--color-border);
+      --text: var(--color-text); --muted: var(--color-text-muted);
+      --accent: var(--color-primary); --accent-soft: var(--color-primary-soft);
+      --warn: var(--color-warning); --warn-soft: var(--color-warning-soft);
+      --red: var(--color-danger); --red-soft: var(--color-danger-soft);
+    }
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --color-background: #17171A;
+      --color-surface: #222226;
+      --color-surface-subtle: #2b2b31;
+      --color-border: #3a3a42;
+      --color-text: #e7e7eb;
+      --color-text-muted: #a4a4b0;
+      --color-primary-soft: #2d3443;
+      --color-success: #70d3a6;
+      --color-success-soft: #183629;
+      --color-warning: #f4bd63;
+      --color-warning-soft: #3a2d18;
+      --color-danger: #ff827c;
+      --color-danger-hover: #ffaaa5;
+      --color-danger-soft: #3a2222;
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.24);
+      --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-      font-size: 14px; line-height: 1.6; padding: 18px; min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: var(--font-size-body); line-height: 1.6; padding: 18px; min-height: 100vh;
+      scroll-behavior: smooth; scroll-padding-top: 116px;
     }
     header {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-      padding: 14px 20px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(18px);
-      border: 1px solid var(--border); border-radius: 18px; margin-bottom: 14px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+      padding: 14px 20px; background: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      position: sticky; top: 8px; z-index: 20;
     }
-    .brand { font-size: 19px; font-weight: 700; color: var(--accent); }
+    .brand { font-size: 19px; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; }
     .brand small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 8px; }
     .pills { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill {
@@ -35,13 +86,54 @@
     .pill.ok { background: var(--accent-soft); border-color: #b9dcd2; color: var(--accent); }
     .pill.warn { background: var(--warn-soft); border-color: #ecd3ad; color: var(--warn); }
     .pill.err { background: var(--red-soft); border-color: #eec2bb; color: var(--red); }
+    body[data-theme="dark"] .pill.err { border-color: #634040; }
+    body[data-theme="dark"] .pill.warn { border-color: #5a492b; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-actions button { padding: 7px 11px; font-size: 13px; }
+    .theme-toggle { background: var(--card) !important; color: var(--text) !important; border-color: var(--border) !important; }
+    .workspace-nav {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 8px; margin: 0 0 14px; background: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+    .workspace-nav a {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px;
+      border: 1px solid transparent; border-radius: var(--radius-md);
+      color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .workspace-nav a:hover, .workspace-nav a:focus-visible {
+      color: var(--accent); background: var(--accent-soft); outline: none;
+    }
+    .workspace-nav .nav-hint { margin-left: auto; padding: 0 8px; color: var(--muted); font-size: 12px; }
+    .workspace-label {
+      grid-column: 1 / -1; display: flex; align-items: center; gap: 9px;
+      margin: 2px 0 -4px; color: var(--text); font-size: 15px; font-weight: 700;
+    }
+    .workspace-label::before { content: ""; width: 3px; height: 17px; border-radius: 2px; background: var(--accent); }
+    body[data-theme="dark"] input[type="text"], body[data-theme="dark"] input[type="number"],
+    body[data-theme="dark"] select, body[data-theme="dark"] textarea,
+    body[data-theme="dark"] button.sec, body[data-theme="dark"] .health-trigger,
+    body[data-theme="dark"] .obs-link, body[data-theme="dark"] .chap-btn,
+    body[data-theme="dark"] .gd-card, body[data-theme="dark"] .gd-item,
+    body[data-theme="dark"] .gd-doc {
+      color: var(--text); background: var(--card); border-color: var(--border);
+    }
+    body[data-theme="dark"] button.sec:hover { background: var(--soft); }
+    body[data-theme="dark"] .provider-item, body[data-theme="dark"] .tp-now,
+    body[data-theme="dark"] .hm-item, body[data-theme="dark"] #kb-board,
+    body[data-theme="dark"] .box-preview, body[data-theme="dark"] #health-drawer {
+      color: var(--text); background: var(--soft); border-color: var(--border);
+    }
+    body[data-theme="dark"] .step .num { background: var(--soft); border-color: var(--border); }
     .subpills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .subpills .pill { font-size: 12px; padding: 2px 10px; }
 
     /* 开播三步 */
     #guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
     .step {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px;
       display: flex; gap: 12px; align-items: flex-start;
     }
     .step .num {
@@ -60,9 +152,9 @@
     @media (max-width: 900px) { .grid, .grid:has(.preview-box.open.portrait), .grid:has(.preview-box.open:not(.portrait)) { grid-template-columns: 1fr; } }
     .col { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
     .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
       padding: 16px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+      box-shadow: var(--shadow-card); scroll-margin-top: 116px;
     }
     .panel h3 {
       font-size: 15px; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -94,7 +186,7 @@
     .row.wrap { flex-wrap: wrap; }
     input[type="text"], input[type="number"], select, textarea {
       flex: 1; background: #fff; color: var(--text);
-      border: 1px solid #d9d2c5; border-radius: 9px; padding: 8px 11px;
+      border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 11px;
       font-size: 14px; outline: none; min-width: 0; font-family: inherit;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -102,7 +194,7 @@
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
     textarea { width: 100%; min-height: 90px; resize: vertical; }
     button {
-      background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 9px;
+      background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: var(--radius-md);
       padding: 8px 14px; font-size: 14px; cursor: pointer; white-space: nowrap; font-family: inherit;
     }
     button:hover { filter: brightness(1.06); }
@@ -110,8 +202,8 @@
     button.sec { background: #fff; color: var(--text); border-color: #d9d2c5; }
     button.sec:hover { background: var(--soft); }
     button.green { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.danger { background: #fff; color: var(--red); border-color: #e3b2aa; }
-    button.danger:hover { background: var(--red-soft); }
+    button.danger { background: var(--red); color: #fff; border-color: var(--red); }
+    button.danger:hover { background: var(--color-danger-hover); border-color: var(--color-danger-hover); }
     button.big { padding: 10px 18px; font-size: 15px; }
     .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; gap: 8px; }
     .provider-item {
@@ -138,7 +230,7 @@
     .outfit-btn .t { font-weight: 700; font-size: 14px; }
     .outfit-btn .s { font-size: 12px; opacity: 0.7; }
     #platform-btns button { flex: 1; min-width: 72px; }
-    details.adv { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+    details.adv { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); scroll-margin-top: 116px; }
     details.adv > summary {
       cursor: pointer; padding: 13px 16px; font-weight: 700; font-size: 15px; list-style: none;
       display: flex; justify-content: space-between; align-items: center;
@@ -169,7 +261,7 @@
     #health-drawer {
       position: fixed; top: 78px; right: 18px; width: 440px; max-width: calc(100vw - 36px);
       background: #fff; border: 1px solid var(--border); border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(60, 50, 30, 0.18); padding: 14px; z-index: 999;
+      box-shadow: var(--shadow-popover); padding: 14px; z-index: 999;
       display: none; flex-direction: column; gap: 10px;
     }
     #health-drawer.open { display: flex; }
@@ -214,7 +306,16 @@
       padding: 5px 14px; border-radius: 9px; text-align: center; paint-order: stroke fill;
       -webkit-text-stroke: 2px #000000; color: #FFFFFF; font-size: 18px; font-weight: 600;
     }
-    @media (prefers-reduced-motion: reduce) { .dot-warn, .dot-error { animation: none; } }
+    @media (max-width: 760px) {
+      body { padding: 10px; }
+      header { position: static; padding: 12px; }
+      .workspace-nav { position: sticky; top: 0; z-index: 19; }
+      .workspace-nav .nav-hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .dot-warn, .dot-error { animation: none; }
+    }
 
     /* 主题点播 + 傻瓜配置向导 */
     .pv-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; margin-left: 8px; }
@@ -267,7 +368,11 @@
       <span id="health-dot" class="dot dot-warn"></span>
       <span id="health-summary">系统诊断中...</span>
     </div>
-    <a class="pill guide-link" href="/static/access-guide.html" target="_blank" rel="noopener" title="在新标签页打开接入指导"><span aria-hidden="true">ⓘ</span> 接入指导</a>
+    <div class="header-actions">
+      <button class="danger" type="button" onclick="interruptTalk()" title="立即停止主播播报">■ 立即中断</button>
+      <button class="theme-toggle" id="theme-toggle" type="button" onclick="toggleUiTheme()" aria-label="切换浅色或深色主题">深色</button>
+      <a class="pill guide-link" href="/static/access-guide.html" target="_blank" rel="noopener" title="在新标签页打开接入指导"><span aria-hidden="true">ⓘ</span> 接入指导</a>
+    </div>
     </div>
   </header>
 
@@ -295,10 +400,19 @@
     <div class="step" id="g3"><div class="num">3</div><div><div class="t">主播开始讲解</div><div class="d" id="g3d">检测中...</div></div></div>
   </div>
 
+  <nav class="workspace-nav" aria-label="工作区导航">
+    <a href="#workspace-live">● 开播状态</a>
+    <a href="#topic-panel">✦ 直播互动</a>
+    <a href="#workspace-host">◉ 主播与讲稿</a>
+    <a href="#configuration-options">⚙ 配置管理</a>
+    <span class="nav-hint">当前控制台 · 操作入口保持完整</span>
+  </nav>
+
   <div class="grid">
     <!-- 左侧：讲解、记录、高级功能 -->
     <div class="col">
-      <div class="panel">
+      <div class="workspace-label" id="workspace-live">开播状态与核心控制</div>
+      <div class="panel" id="narration-panel">
         <h3>
           <span>正在讲解的讲稿</span>
           <span class="tag" id="kb-badge">--</span>
@@ -437,7 +551,8 @@
           </div>
         </details>
 
-        <details class="adv" open>
+        <div class="workspace-label" id="workspace-host">主播与讲稿管理</div>
+        <details class="adv" id="host-management" open>
           <summary>主播切换与形象管理<span class="sumhint">随意切换不同主播、上传视频制作新主播</span></summary>
           <div class="inner">
             <div class="row"><span class="hint" id="cur-avatar-tag">--</span></div>
@@ -520,7 +635,8 @@
 
     <!-- 右侧：预览、平台、讲稿、开关 -->
     <div class="col">
-      <div class="panel">
+      <div class="workspace-label" id="workspace-platform">直播画面与平台接入</div>
+      <div class="panel" id="preview-panel">
         <h3>
           <span>直播画面</span>
           <select aria-label="预览比例" id="preview-ratio" onchange="sizePreview()"><option value="auto">跟随平台</option><option value="portrait">9:16 竖屏</option><option value="landscape">16:9 横屏</option></select><label class="pv-switch" title="开启后可在本页看到和 OBS 一样的直播画面；关闭后所有预览页自动断开，省 CPU"><input type="checkbox" id="preview-switch" onchange="setPreviewEnabled(this.checked)" /> 直播画面预览</label>
@@ -532,7 +648,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="platform-panel">
         <h3>
           <span>直播平台</span>
           <span class="tag" id="plat-collector-tag">弹幕未接入</span>
@@ -549,7 +665,7 @@
         <div id="plat-msg" class="hint"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="script-panel">
         <h3><span>讲稿</span></h3>
         <div class="row">
           <select id="kb-doc-select"></select>
@@ -706,7 +822,8 @@
         <div id="kb-test-out" class="box-preview"></div>
       </div>
 
-      <div class="panel">
+      <div class="workspace-label" id="configuration-options">配置与管理</div>
+      <div class="panel" id="automation-panel">
         <h3>
           <span>自动功能</span>
           <button class="sec" onclick="reloadCfg()">重新读取配置</button>
@@ -721,6 +838,15 @@
 
   <script>
     const logBox = document.getElementById("log-box");
+    const savedUiTheme = localStorage.getItem("ul-hub-theme");
+    document.body.dataset.theme = savedUiTheme === "dark" ? "dark" : "light";
+    document.getElementById("theme-toggle").textContent = savedUiTheme === "dark" ? "浅色" : "深色";
+    function toggleUiTheme() {
+      const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+      document.body.dataset.theme = next;
+      document.getElementById("theme-toggle").textContent = next === "dark" ? "浅色" : "深色";
+      localStorage.setItem("ul-hub-theme", next);
+    }
     let previewOn = false;
     let wardrobeCache = [];
     let lastStatus = {};
