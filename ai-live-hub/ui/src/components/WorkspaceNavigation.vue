@@ -1,53 +1,26 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from "vue";
 import NavItem from "./NavItem.vue";
+import { WORKSPACES } from "../workspaces.js";
 
-const items = [
-  { href: "#workspace-live", label: "开播状态", icon: "●" },
-  { href: "#topic-panel", label: "直播互动", icon: "✦" },
-  { href: "#workspace-host", label: "主播与讲稿", icon: "◉" },
-  { href: "#workspace-platform", label: "平台接入", icon: "▣" },
-  { href: "#configuration-options", label: "配置管理", icon: "⚙" },
-];
-
-const activeHref = ref(items[0].href);
-let observer;
-
-onMounted(() => {
-  const targets = items
-    .map((item) => document.querySelector(item.href))
-    .filter(Boolean);
-
-  if (!("IntersectionObserver" in window) || !targets.length) {
-    return;
-  }
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible.length) {
-        activeHref.value = `#${visible[0].target.id}`;
-      }
-    },
-    { rootMargin: "-116px 0px -65% 0px", threshold: 0 },
-  );
-  targets.forEach((target) => observer.observe(target));
+defineProps({
+  activeId: { type: String, required: true },
 });
 
-onUnmounted(() => observer?.disconnect());
+defineEmits(["navigate"]);
 </script>
 
 <template>
-  <div class="nav-items" role="list">
+  <nav class="ui-workspace-nav" aria-label="工作区导航">
+    <div class="ui-nav-title">工作区</div>
     <NavItem
-      v-for="item in items"
-      :key="item.href"
-      :href="item.href"
-      :label="item.label"
-      :icon="item.icon"
-      :active="activeHref === item.href"
+      v-for="workspace in WORKSPACES"
+      :key="workspace.id"
+      :id="workspace.id"
+      :label="workspace.label"
+      :icon="workspace.icon"
+      :active="activeId === workspace.id"
+      @navigate="$emit('navigate', $event)"
     />
-  </div>
+    <div class="ui-nav-footer">切换工作区不会中断当前直播。</div>
+  </nav>
 </template>

@@ -1,8 +1,15 @@
 <script setup>
-import PreservedElement from "./common/PreservedElement.vue";
-defineProps({ element: { type: Object, required: true } });
+defineProps({
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+});
 </script>
 
 <template>
-  <PreservedElement :element="element" component-class="ui-page-header" />
+  <div class="ui-page-header">
+    <div>
+      <h1>{{ title }}</h1>
+      <p>{{ description }}</p>
+    </div>
+  </div>
 </template>

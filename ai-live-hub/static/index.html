@@ -92,34 +92,70 @@
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .header-actions button { padding: 7px 11px; font-size: 13px; }
     .theme-toggle { background: var(--card) !important; color: var(--text) !important; border-color: var(--border) !important; }
-    .workspace-nav {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      padding: 8px; margin: 0 0 14px; background: var(--card);
-      border: 1px solid var(--border); border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
+    .ui-workspace-shell {
+      display: grid; grid-template-columns: 220px minmax(0, 1fr);
+      align-items: start; gap: 16px; max-width: 1680px; margin: 0 auto;
     }
-    .workspace-nav a {
-      display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px;
-      border: 1px solid transparent; border-radius: var(--radius-md);
-      color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600;
-      transition: background-color .15s ease, color .15s ease;
+    .ui-workspace-nav {
+      position: sticky; top: 108px; align-self: start;
+      display: flex; flex-direction: column; gap: 5px;
+      padding: 10px; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
     }
-    .workspace-nav a:hover, .workspace-nav a:focus-visible {
-      color: var(--accent); background: var(--accent-soft); outline: none;
+    .ui-nav-title {
+      padding: 7px 10px 10px; color: var(--muted); font-size: 11px;
+      font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
     }
-    .workspace-nav .nav-items { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .workspace-nav a.active { color: var(--accent); background: var(--accent-soft); }
-    .workspace-nav .nav-hint { margin-left: auto; padding: 0 8px; color: var(--muted); font-size: 12px; }
+    .ui-nav-item {
+      display: flex; align-items: center; gap: 11px; min-height: 42px;
+      padding: 8px 10px; border: 1px solid transparent; border-radius: var(--radius-md);
+      color: var(--muted); background: transparent; text-align: left;
+      text-decoration: none; font: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background-color .15s ease, color .15s ease;
+    }
+    .ui-nav-item:hover, .ui-nav-item:focus-visible {
+      color: var(--accent); background: var(--soft); outline: none;
+    }
+    .ui-nav-item.active { color: var(--accent); background: var(--accent-soft); }
+    .ui-nav-icon {
+      display: inline-flex; justify-content: center; align-items: center;
+      width: 22px; height: 22px; flex: none; font-size: 17px; line-height: 1;
+    }
+    .ui-nav-footer {
+      margin-top: 8px; padding: 10px 9px 3px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 11px; line-height: 1.5;
+    }
+    .ui-workspace-main { min-width: 0; }
+    .ui-workspace-page { min-width: 0; }
+    .ui-page-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin: 2px 0 16px; padding: 0 2px;
+    }
+    .ui-page-header h1 { color: var(--text); font-size: 24px; line-height: 1.25; letter-spacing: -.02em; }
+    .ui-page-header p { margin-top: 5px; color: var(--muted); font-size: 13px; }
+    .workspace-stack { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 0; }
+    .workspace-stack > #guide { margin-bottom: 0; }
+    .workspace-shortcuts {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+    }
+    .workspace-shortcut {
+      display: flex; align-items: center; gap: 12px; min-height: 78px;
+      padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg);
+      color: var(--text); background: var(--card); box-shadow: var(--shadow-card);
+      text-align: left; cursor: pointer; transition: border-color .15s ease, transform .15s ease;
+    }
+    .workspace-shortcut:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .workspace-shortcut-icon {
+      display: grid; place-items: center; width: 36px; height: 36px; flex: none;
+      border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); font-size: 18px;
+    }
+    .workspace-shortcut strong { display: block; font-size: 13px; }
+    .workspace-shortcut small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
     .legacy-status-source { display: none !important; }
     #status-summary-root { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .status-summary-loading, .status-summary-empty { color: var(--muted); font-size: 12px; }
     .status-summary-empty { padding: 4px 8px; background: var(--soft); border-radius: var(--radius-sm); }
     .ui-preserved-node { display: contents; }
-    .workspace-label {
-      grid-column: 1 / -1; display: flex; align-items: center; gap: 9px;
-      margin: 2px 0 -4px; color: var(--text); font-size: 15px; font-weight: 700;
-    }
-    .workspace-label::before { content: ""; width: 3px; height: 17px; border-radius: 2px; background: var(--accent); }
     body[data-theme="dark"] input[type="text"], body[data-theme="dark"] input[type="number"],
     body[data-theme="dark"] select, body[data-theme="dark"] textarea,
     body[data-theme="dark"] button.sec, body[data-theme="dark"] .health-trigger,
@@ -317,8 +353,18 @@
     @media (max-width: 760px) {
       body { padding: 10px; }
       header { position: static; padding: 12px; }
-      .workspace-nav { position: sticky; top: 0; z-index: 19; }
-      .workspace-nav .nav-hint { display: none; }
+      .ui-workspace-shell { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .ui-workspace-nav {
+        position: sticky; top: 0; z-index: 19; flex-direction: row;
+        overflow-x: auto; padding: 6px; white-space: nowrap;
+      }
+      .ui-nav-title, .ui-nav-footer { display: none; }
+      .ui-nav-item { min-height: 38px; flex: none; padding: 7px 10px; }
+      .ui-page-header { margin-bottom: 12px; }
+      .ui-page-header h1 { font-size: 21px; }
+    }
+    @media (max-width: 560px) {
+      .workspace-shortcuts { grid-template-columns: 1fr; gap: 8px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -410,11 +456,6 @@
     <div class="step" id="g3"><div class="num">3</div><div><div class="t">主播开始讲解</div><div class="d" id="g3d">检测中...</div></div></div>
   </div>
 
-  <nav class="workspace-nav" aria-label="工作区导航">
-    <div id="workspace-nav-root"></div>
-    <span class="nav-hint">当前控制台 · 操作入口保持完整</span>
-  </nav>
-
   <div class="grid">
     <!-- 左侧：讲解、记录、高级功能 -->
     <div class="col">
@@ -467,7 +508,7 @@
         </details>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="activity-panel">
         <h3>
           <span>直播记录</span>
           <button class="sec" onclick="clearQueue()">清空排队弹幕</button>
@@ -517,7 +558,7 @@
           </div>
         </details>
 
-        <details class="adv">
+        <details class="adv" id="article-converter">
           <summary>把文章变成讲稿<span class="sumhint">网页链接 / Word / 粘贴文字，一键生成新讲稿</span></summary>
           <div class="inner">
             <div class="row wrap">
@@ -594,7 +635,7 @@
           </div>
         </details>
 
-        <details class="adv">
+        <details class="adv" id="tts-settings">
           <summary>声音设置<span class="sumhint">切换免费声音 / 克隆声音，克隆声音更自然</span></summary>
           <div class="inner">
             <div class="switch-row">
@@ -621,7 +662,7 @@
           </div>
         </details>
 
-        <details class="adv">
+        <details class="adv" id="obs-settings">
           <summary>OBS 设置与接口状态<span class="sumhint">OBS 地址、大模型接口、手动连接画面</span></summary>
           <div class="inner">
             <h4>OBS 浏览器源地址（点击复制）</h4>
@@ -688,7 +729,7 @@
         </div>
         <div class="hint">导入 Markdown = 原文直接整理成讲稿，不改写、不花额度；想让 AI 改写成口播风格，用下方「把文章变成讲稿」。</div>
         <label class="sec">配套导入（文案＋视频，或单选背景）<input type="file" multiple accept=".md,.markdown,.txt,.mp4,.webm,.jpg,.jpeg,.png,.webp" onchange="importPair(this)"></label>
-        <details class="adv"><summary>背景模式与抠像设置</summary>      <h3>
+        <details class="adv" id="background-settings"><summary>背景模式与抠像设置</summary>      <h3>
         <span>绿幕抠像 &amp; 知识库视频背景</span>
         <span id="bg-cur-tag" style="font-size:11px;color:var(--accent);">--</span>
       </h3>

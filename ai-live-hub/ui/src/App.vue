@@ -1,7 +1,11 @@
 <script setup>
-import WorkspaceNavigation from "./components/WorkspaceNavigation.vue";
+import PageContainer from "./components/PageContainer.vue";
+
+defineProps({
+  sections: { type: Object, required: true },
+});
 </script>
 
 <template>
-  <WorkspaceNavigation />
+  <PageContainer :sections="sections" />
 </template>

@@ -1,20 +1,23 @@
 <script setup>
 defineProps({
-  href: { type: String, required: true },
+  id: { type: String, required: true },
   label: { type: String, required: true },
   icon: { type: String, required: true },
   active: { type: Boolean, default: false },
 });
+
+defineEmits(["navigate"]);
 </script>
 
 <template>
   <a
-    :href="href"
+    :href="`?workspace=${encodeURIComponent(id)}`"
+    class="ui-nav-item"
     :class="{ active }"
-    :aria-current="active ? 'location' : undefined"
-    role="listitem"
+    :aria-current="active ? 'page' : undefined"
+    @click.prevent="$emit('navigate', id)"
   >
-    <span aria-hidden="true">{{ icon }}</span>
+    <span class="ui-nav-icon" aria-hidden="true">{{ icon }}</span>
     <span>{{ label }}</span>
   </a>
 </template>
