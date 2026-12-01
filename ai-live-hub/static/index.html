@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>泳昇 Ultralight 数字人直播平台 · 网页控制台</title>
+  <link rel="stylesheet" href="/static/ui-assets/app.css" />
   <style>
     :root {
       color-scheme: light;
@@ -106,7 +107,14 @@
     .workspace-nav a:hover, .workspace-nav a:focus-visible {
       color: var(--accent); background: var(--accent-soft); outline: none;
     }
+    .workspace-nav .nav-items { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .workspace-nav a.active { color: var(--accent); background: var(--accent-soft); }
     .workspace-nav .nav-hint { margin-left: auto; padding: 0 8px; color: var(--muted); font-size: 12px; }
+    .legacy-status-source { display: none !important; }
+    #status-summary-root { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .status-summary-loading, .status-summary-empty { color: var(--muted); font-size: 12px; }
+    .status-summary-empty { padding: 4px 8px; background: var(--soft); border-radius: var(--radius-sm); }
+    .ui-preserved-node { display: contents; }
     .workspace-label {
       grid-column: 1 / -1; display: flex; align-items: center; gap: 9px;
       margin: 2px 0 -4px; color: var(--text); font-size: 15px; font-weight: 700;
@@ -358,7 +366,8 @@
       </div>
     </div>
     <div class="hdr-right">
-    <div class="pills">
+    <div id="status-summary-root" aria-label="运行状态"></div>
+    <div class="pills legacy-status-source">
       <span id="p-lt" class="pill err">数字人：未启动</span>
       <span id="p-sid" class="pill warn">画面：未连接</span>
       <span id="p-speak" class="pill">主播：等待中</span>
@@ -393,6 +402,7 @@
     <div class="hint">绿灯常亮＝正常；黄灯闪烁＝提醒，能播但建议处理；红灯闪烁＝故障，先按「怎么办」处理再开播。</div>
   </div>
 
+  <div id="page-container-root"></div>
   <!-- 开播三步：看哪一步没变绿 -->
   <div id="guide">
     <div class="step" id="g1"><div class="num">1</div><div><div class="t">启动数字人</div><div class="d" id="g1d">检测中...</div></div></div>
@@ -401,10 +411,7 @@
   </div>
 
   <nav class="workspace-nav" aria-label="工作区导航">
-    <a href="#workspace-live">● 开播状态</a>
-    <a href="#topic-panel">✦ 直播互动</a>
-    <a href="#workspace-host">◉ 主播与讲稿</a>
-    <a href="#configuration-options">⚙ 配置管理</a>
+    <div id="workspace-nav-root"></div>
     <span class="nav-hint">当前控制台 · 操作入口保持完整</span>
   </nav>
 
@@ -1907,5 +1914,6 @@
 
     init();
   </script>
+  <script type="module" src="/static/ui-assets/app.js"></script>
 </body>
 </html>

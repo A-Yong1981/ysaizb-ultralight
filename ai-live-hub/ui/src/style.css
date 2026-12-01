@@ -1,0 +1,45 @@
+.status-summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.status-summary .pill {
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 9px;
+}
+
+.status-summary .status-success {
+  background: var(--color-success-soft);
+  border-color: color-mix(in srgb, var(--color-success) 24%, transparent);
+  color: var(--color-success);
+}
+
+.status-summary .status-warning {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 24%, transparent);
+  color: var(--warn);
+}
+
+.status-summary .status-danger {
+  background: var(--red-soft);
+  border-color: color-mix(in srgb, var(--red) 24%, transparent);
+  color: var(--red);
+}
+
+.ui-preserved-node {
+  display: contents;
+}
+
+@media (max-width: 760px) {
+  .status-summary {
+    justify-content: flex-start;
+  }
+}

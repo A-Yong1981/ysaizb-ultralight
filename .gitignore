@@ -30,6 +30,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+ai-live-hub/ui/node_modules/
 .pytest_cache/
 dist/
 build/
